@@ -1,4 +1,4 @@
-import type { InferShape, ObjectValidatorType, ValidationErrorMap, ValidationNames, ValidationResult, Validator, ValidatorShape } from '../types'
+import type { InferShape, ObjectValidatorType, RequiredMarker, ValidationErrorMap, ValidationNames, ValidationResult, Validator, ValidatorShape } from '../types'
 import { BaseValidator } from './base'
 
 export class ObjectValidator<T extends Record<string, unknown>> extends BaseValidator<T> implements ObjectValidatorType<T> {
@@ -22,7 +22,7 @@ export class ObjectValidator<T extends Record<string, unknown>> extends BaseVali
     }
   }
 
-  shape<const TSchema extends ValidatorShape>(schema: TSchema): ObjectValidator<InferShape<TSchema>> {
+  shape<const TSchema extends ValidatorShape>(schema: TSchema): this extends RequiredMarker ? ObjectValidator<InferShape<TSchema>> & RequiredMarker : ObjectValidator<InferShape<TSchema>> {
     this.schema = Object.entries(schema).reduce((acc, [key, validator]) => {
       if (validator instanceof BaseValidator) {
         acc[key] = validator.setIsPartOfShape(true).setFieldName(key)
@@ -51,7 +51,7 @@ export class ObjectValidator<T extends Record<string, unknown>> extends BaseVali
       },
       message: 'Invalid object shape',
     })
-    return this as unknown as ObjectValidator<InferShape<TSchema>>
+    return this as unknown as this extends RequiredMarker ? ObjectValidator<InferShape<TSchema>> & RequiredMarker : ObjectValidator<InferShape<TSchema>>
   }
 
   strict(strict = true): this {

@@ -1,4 +1,4 @@
-import type { ArrayValidatorType, ValidationNames, Validator } from '../types'
+import type { ArrayValidatorType, RequiredMarker, ValidationNames, Validator } from '../types'
 import { BaseValidator } from './base'
 
 export class ArrayValidator<T> extends BaseValidator<T[]> implements ArrayValidatorType<T> {
@@ -52,7 +52,7 @@ export class ArrayValidator<T> extends BaseValidator<T[]> implements ArrayValida
     })
   }
 
-  each<U>(validator: Validator<U>): ArrayValidator<U> {
+  each<U>(validator: Validator<U>): this extends RequiredMarker ? ArrayValidator<U> & RequiredMarker : ArrayValidator<U> {
     this.addRule({
       name: 'each',
       test: (value: T[]) => {
@@ -62,7 +62,7 @@ export class ArrayValidator<T> extends BaseValidator<T[]> implements ArrayValida
       },
       message: 'Each item in array is invalid',
     })
-    return this as unknown as ArrayValidator<U>
+    return this as unknown as this extends RequiredMarker ? ArrayValidator<U> & RequiredMarker : ArrayValidator<U>
   }
 
   unique(): this {

@@ -75,6 +75,19 @@ type NumberRequiredFirst = Expect<Equal<IsRequired<typeof numberRequiredFirst>, 
 const explicitlyOptional = schema.string().optional()
 type ExplicitlyOptional = Expect<Equal<IsRequired<typeof explicitlyOptional>, false>>
 
+// RequiredMarker survives array.unique(), enum.custom(), object.strict(), and array.each()
+const uniqueRequiredArray = schema.array().required().unique()
+type UniqueRequiredArray = Expect<Equal<IsRequired<typeof uniqueRequiredArray>, true>>
+
+const eachRequiredArray = schema.array().required().each(schema.string())
+type EachRequiredArray = Expect<Equal<IsRequired<typeof eachRequiredArray>, true>>
+
+const customRequiredEnum = schema.enum(['a', 'b']).required().custom(v => v === 'a', 'must be a')
+type CustomRequiredEnum = Expect<Equal<IsRequired<typeof customRequiredEnum>, true>>
+
+const strictRequiredObject = schema.object({ id: schema.number() }).required().strict()
+type StrictRequiredObject = Expect<Equal<IsRequired<typeof strictRequiredObject>, true>>
+
 // The marker must not disturb what the validator infers.
 type StillString = Expect<Equal<Infer<typeof requiredFirst>, string>>
 type StillNumber = Expect<Equal<Infer<typeof numberRequiredFirst>, number>>
@@ -86,6 +99,10 @@ export type RequiredChecks = [
   NumberRequiredLast,
   NumberRequiredFirst,
   ExplicitlyOptional,
+  UniqueRequiredArray,
+  EachRequiredArray,
+  CustomRequiredEnum,
+  StrictRequiredObject,
   StillString,
   StillNumber,
 ]

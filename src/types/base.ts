@@ -24,7 +24,7 @@ export interface ValidationRule<T> {
   name: string
   test: (value: T) => boolean
   message: string
-  params?: Record<string, any>
+  params?: Record<string, unknown>
 }
 
 /**
