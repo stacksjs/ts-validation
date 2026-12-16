@@ -1,3 +1,22 @@
+[Compare changes](https://github.com/stacksjs/ts-validation/compare/v0.5.7...v0.5.8)
+
+## 🐛 Bug Fixes
+
+- **types**: preserve RequiredMarker across array/enum/object chains and add InferRequiredShape ([783aee1](https://github.com/stacksjs/ts-validation/commit/783aee1)) _(by Chris Breuer <chris@stacksjs.com>)_
+
+## 🤖 Continuous Integration
+
+- name the Pantry publish token PANTRY_TOKEN ([75fc1d7](https://github.com/stacksjs/ts-validation/commit/75fc1d7)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🧹 Chores
+
+- release v0.5.8 ([f270cbe](https://github.com/stacksjs/ts-validation/commit/f270cbe)) _(by Chris Breuer <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+- _Chris Breuer <chrisbreuer93@gmail.com>_
+
 [Compare changes](https://github.com/stacksjs/ts-validation/compare/v0.5.6...v0.5.7)
 
 ## 🐛 Bug Fixes
