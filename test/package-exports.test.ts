@@ -1,5 +1,6 @@
 import { beforeAll, expect, test } from 'bun:test'
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { builtinModules } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -31,6 +32,21 @@ assert.equal(imported.v.string().min(3).validate('Ava').valid, true)
     const child = Bun.spawn([process.execPath, '--no-env-file', 'consumer.ts'], { cwd: directory, env, stdout: 'pipe', stderr: 'pipe', timeout: 10_000 })
     const [code, out, error] = await Promise.all([child.exited, new Response(child.stdout).text(), new Response(child.stderr).text()])
     expect(code, out + error).toBe(0)
+  }
+  finally { await rm(directory, { recursive: true, force: true }) }
+}, 15_000)
+
+test('a browser build can require the package', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'ts-validation-browser-'))
+  try {
+    const packageRoot = join(directory, 'node_modules/@stacksjs/ts-validation')
+    await mkdir(packageRoot, { recursive: true })
+    await writeFile(join(packageRoot, 'package.json'), await readFile(join(root, 'package.json')))
+    await cp(join(root, 'dist'), join(packageRoot, 'dist'), { recursive: true })
+    const entry = join(directory, 'consumer.ts')
+    await writeFile(entry, "export const messages = () => require('@stacksjs/ts-validation').getCustomMessages()\n")
+    const built = await Bun.build({ entrypoints: [entry], target: 'browser', external: [...builtinModules, 'node:*'] })
+    expect(built.success).toBe(true)
   }
   finally { await rm(directory, { recursive: true, force: true }) }
 }, 15_000)
