@@ -45,7 +45,18 @@ test('a browser build can require the package', async () => {
     await cp(join(root, 'dist'), join(packageRoot, 'dist'), { recursive: true })
     const entry = join(directory, 'consumer.ts')
     await writeFile(entry, "export const messages = () => require('@stacksjs/ts-validation').getCustomMessages()\n")
-    const built = await Bun.build({ entrypoints: [entry], target: 'browser', external: [...builtinModules, 'node:*'] })
+    const built = await Bun.build({
+      entrypoints: [entry],
+      target: 'browser',
+      // A runtime that builds this way supplies Node's modules itself.
+      plugins: [{
+        name: 'builtins',
+        setup(build) {
+          build.onResolve({ filter: new RegExp(`^(node:.*|${builtinModules.join('|')})$`) }, ({ path }) => ({ path, namespace: 'builtin' }))
+          build.onLoad({ filter: /.*/, namespace: 'builtin' }, () => ({ contents: 'module.exports = {}', loader: 'js' }))
+        },
+      }],
+    })
     expect(built.success).toBe(true)
   }
   finally { await rm(directory, { recursive: true, force: true }) }
